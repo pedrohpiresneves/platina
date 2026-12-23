@@ -31,10 +31,12 @@ h1,h2,h3{font-family:Sora,Manrope,sans-serif;line-height:1.1;letter-spacing:-.02
 /* ---------- header ---------- */
 header.topo{position:fixed;inset:0 0 auto;z-index:50;transition:.35s;padding:14px 0}
 header.topo.solido{background:rgba(255,255,255,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 30px -18px rgba(13,58,107,.4);padding:8px 0}
-.topo .wrap{display:flex;align-items:center;gap:24px}
+.topo .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px}
+.topo .lado-dir{display:flex;align-items:center;gap:12px;justify-self:end}
+.topo .logo{justify-self:start}
 .logo img{height:52px;width:auto;transition:.35s}
 .solido .logo img{height:42px}
-nav.menu{display:flex;gap:26px;margin-left:auto;font-weight:600;font-size:.95rem}
+nav.menu{display:flex;gap:30px;justify-self:center;font-weight:600;font-size:.95rem}
 nav.menu a{position:relative;opacity:.85}
 nav.menu a:after{content:'';position:absolute;left:0;bottom:-4px;height:2px;width:0;background:var(--azul);transition:.3s}
 nav.menu a:hover{opacity:1}nav.menu a:hover:after{width:100%}
@@ -329,7 +331,7 @@ footer .base{border-top:1px solid rgba(255,255,255,.1);margin-top:50px;padding-t
   .passos{grid-template-columns:1fr}
   footer .grid{grid-template-columns:1fr}
   .empresas{padding:36px 28px}.empresas .acoes{justify-content:flex-start}
-  .topo .wrap{gap:12px}
+  .topo .wrap{gap:12px;grid-template-columns:1fr auto}
   .btn-cliente-topo{display:none}
   .hamb{display:block}
   .logo{margin-right:auto}
@@ -369,12 +371,14 @@ footer .base{border-top:1px solid rgba(255,255,255,.1);margin-top:50px;padding-t
       <a href="#parceiro">Seja parceiro</a>
       <a href="#faq">Dúvidas</a>
     </nav>
+    <div class="lado-dir">
     <button class="btn btn-claro btn-cliente-topo" data-abrir="cliente">Já sou cliente</button>
     <button class="btn-carrinho" id="btnCarrinho" aria-label="Abrir carrinho">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
       <span class="qtd" id="qtdCarrinho">0</span>
     </button>
     <button class="hamb" id="hamb" aria-label="Abrir menu" aria-expanded="false" aria-controls="menuMob"><i></i><i></i><i></i></button>
+    </div>
   </div>
 </header>
 
@@ -575,7 +579,7 @@ footer .base{border-top:1px solid rgba(255,255,255,.1);margin-top:50px;padding-t
 
 <div class="toast" id="toast"></div>
 
-<script src="store.js"></script>
+<script src="store.js?v=4"></script>
 <script>
 (function(){
 'use strict';

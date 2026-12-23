@@ -179,7 +179,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
 <div class="modal" id="modal"><div class="caixa" id="modalCaixa"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="store.js"></script>
+<script src="store.js?v=4"></script>
 <script>
 (function(){
 'use strict';
@@ -485,7 +485,7 @@ function rConfig(){
     <button class="btn btn-linha" id="cPinSalvar">Alterar PIN</button>
   </div>
   <div class="painel secao-cfg"><h3>Dados</h3>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-linha" id="cBackup">Baixar backup (JSON)</button><button class="btn btn-perigo" id="cReset">Apagar dados de teste</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-linha" id="cCatalogo">Restaurar catálogo padrão (com fotos)</button><button class="btn btn-linha" id="cBackup">Baixar backup (JSON)</button><button class="btn btn-perigo" id="cReset">Apagar dados de teste</button></div>
   </div></div></div>`;
   $('#cSalvar').onclick=()=>{Store.saveConfig({whatsapp:Store.onlyDigits($('#cZap').value),instagram:$('#cInsta').value.replace('@','').trim(),endereco:$('#cEnd').value.trim(),horario:$('#cHor').value.trim(),pixChave:$('#cPix').value.trim(),mercadoPagoAtivo:$('#cMP').value==='1'});toast('Configurações salvas')};
   $('#cApiSalvar').onclick=async()=>{Store.saveConfig({apiUrl:$('#cApi').value.trim()});try{await Store.sincronizar();toast('Sincronizado ✓');iniciarSync();render()}catch(e){toast('Erro: '+e.message)}};
@@ -494,6 +494,7 @@ function rConfig(){
   $('#cPinSalvar').onclick=()=>{const v=$('#cPin').value;if(!/^\d{4}$/.test(v)){toast('O PIN precisa ter 4 números');return}
     const antigo=Store.config().pin;Store.saveConfig({pin:v});toast('PIN alterado');
     if(Store.config().apiUrl)Store._post({action:'setPin',pin:antigo,novo:v}).catch(()=>{});};
+  $('#cCatalogo').onclick=()=>{if(confirm('Substituir a lista de produtos pelo catálogo padrão da Platina (8 produtos com fotos)? Preços e estoques voltam aos valores padrão.')){Store.restaurarCatalogo();toast('Catálogo restaurado e enviado para a planilha')}};
   $('#cBackup').onclick=()=>{const d={pedidos:Store.pedidos(),clientes:Store.clientes(),espera:Store.espera(),produtos:Store.produtos(),zonas:Store.zonas(),config:Store.config()};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='backup-platina-'+hojeISO()+'.json';a.click()};
   $('#cReset').onclick=()=>{if(confirm('Apagar TODOS os pedidos, clientes e configurações deste navegador? (A planilha não é afetada)')){Store.resetarDemo();sessionStorage.clear();location.reload()}};
 }
