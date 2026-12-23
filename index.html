@@ -579,7 +579,7 @@ footer .base{border-top:1px solid rgba(255,255,255,.1);margin-top:50px;padding-t
 
 <div class="toast" id="toast"></div>
 
-<script src="store.js?v=5"></script>
+<script src="store.js?v=6"></script>
 <script>
 (function(){
 'use strict';
@@ -659,7 +659,7 @@ function renderCarrinho(){
     ${min?`<div class="aviso erro" style="margin:0">Pedido mínimo de ${brl(cfg.pedidoMinimo)}</div>`:''}
     <button class="btn btn-azul" id="btnFinalizar" ${min?'disabled style="opacity:.5"':''}>Finalizar pedido</button>`;
 }
-function renderTudo(){renderFiltros();renderGrade();renderCarrinho()}
+function renderTudo(){try{renderFiltros();renderGrade()}catch(e){console.error(e)}try{renderCarrinho()}catch(e){console.error(e)}}
 
 /* ---------- abrir / fechar ---------- */
 function abrir(el){$('#veu').classList.add('on');el.classList.add('on');document.body.style.overflow='hidden'}

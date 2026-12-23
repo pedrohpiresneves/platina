@@ -86,9 +86,28 @@
 
     produtos() {
       if (read('platina_catalogo_v', 0) < CATALOGO_VERSAO) { localStorage.removeItem(K.produtos); write('platina_catalogo_v', CATALOGO_VERSAO); }
-      return read(K.produtos, null) || DEFAULT_PRODUTOS.slice();
+      const salvos = read(K.produtos, null);
+      const lista = (Array.isArray(salvos) ? salvos : []).map(p => this._normalizaProduto(p)).filter(Boolean);
+      // produtos do catálogo padrão que sumiram da lista voltam (para tirar da loja, use "Ativo" no painel)
+      DEFAULT_PRODUTOS.forEach(d => { if (!lista.find(p => p.id === d.id)) lista.push(Object.assign({}, d)); });
+      return lista;
     },
-    produtosAtivos() { return this.produtos().filter(p => p.ativo).sort((a, b) => (a.ordem || 0) - (b.ordem || 0)); },
+    // completa produtos incompletos (ex.: vindos da planilha só com id/estoque) com o catálogo padrão
+    _normalizaProduto(p) {
+      if (!p || !p.id) return null;
+      const base = DEFAULT_PRODUTOS.find(d => d.id === p.id) || {};
+      const o = Object.assign({}, base, p);
+      if (!o.nome || !(Number(o.preco) > 0)) return null;
+      o.preco = Number(o.preco); o.estoque = Number(o.estoque) || 0; o.ordem = Number(o.ordem) || 0;
+      o.ativo = !(o.ativo === false || o.ativo === 'false' || o.ativo === 'Não' || o.ativo === 0);
+      o.categoria = o.categoria || 'Outros'; o.tipo = o.tipo || 'galao';
+      return o;
+    },
+    produtosAtivos() {
+      let l = this.produtos().filter(p => p.ativo);
+      if (!l.length) l = DEFAULT_PRODUTOS.map(p => Object.assign({}, p)); // nunca deixa a loja vazia
+      return l.sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+    },
     produto(id) { return this.produtos().find(p => p.id === id); },
     saveProduto(p) {
       const list = this.produtos(); p.id = p.id || uid('p');
@@ -106,6 +125,7 @@
       this._emit();
     },
     removeProduto(id) {
+      if (DEFAULT_PRODUTOS.find(d => d.id === id)) { this.saveProduto({ id, ativo: false }); return; } // do catálogo padrão: só oculta
       write(K.produtos, this.produtos().filter(p => p.id !== id));
       this._push('removeProduto', { id }); this._emit();
     },
@@ -243,7 +263,10 @@
       if (r.clientes) write(K.clientes, this._merge(read(K.clientes, []), r.clientes));
       if (r.espera) write(K.espera, this._merge(read(K.espera, []), r.espera));
       if (r.financeiro) write(K.fin, this._merge(read(K.fin, []), r.financeiro));
-      if (r.produtos && r.produtos.length) write(K.produtos, r.produtos);
+      if (r.produtos && r.produtos.length) {
+        const validos = r.produtos.map(p => this._normalizaProduto(p)).filter(Boolean);
+        if (validos.some(p => p.ativo)) write(K.produtos, validos); // ignora lista da planilha vazia/quebrada
+      }
       if (r.zonas && r.zonas.length) write(K.zonas, r.zonas);
       if (r.config) { const keep = { apiUrl: c.apiUrl }; write(K.config, Object.assign({}, read(K.config, {}), r.config, keep)); }
       write(K.sync, new Date().toISOString()); this._emit();

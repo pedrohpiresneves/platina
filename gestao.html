@@ -179,7 +179,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
 <div class="modal" id="modal"><div class="caixa" id="modalCaixa"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="store.js?v=5"></script>
+<script src="store.js?v=6"></script>
 <script>
 (function(){
 'use strict';
@@ -405,7 +405,7 @@ function modalProduto(p){
     const r=Store.saveProduto(d);fecharModal();toast('Produto salvo');
     if(r.voltouAoEstoque){const q=Store.espera().filter(e=>e.produtoId===d.id&&!e.avisado).length;if(q)setTimeout(()=>toast(`${q} pessoa(s) esperando esse produto — veja a Lista de espera`),2500)}
   };
-  if(p.id)$('#mpDel').onclick=()=>{if(confirm('Excluir '+p.nome+'? Para só esconder da loja, use o botão "Ativo".')){Store.removeProduto(p.id);fecharModal()}};
+  if(p.id)$('#mpDel').onclick=()=>{if(confirm('Tirar '+p.nome+' da loja? (Produtos do catálogo padrão ficam só ocultos — dá pra reativar no botão "Ativo".)')){Store.removeProduto(p.id);fecharModal()}};
 }
 
 /* ---------- clientes ---------- */
