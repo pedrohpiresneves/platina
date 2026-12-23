@@ -54,6 +54,7 @@
     pedidos: 'platina_pedidos',
     clientes: 'platina_clientes',
     espera: 'platina_espera',
+    fin: 'platina_financeiro',
     sync: 'platina_lastsync',
     fila: 'platina_fila',
   };
@@ -115,6 +116,34 @@
     pedidos() { return read(K.pedidos, []).sort((a, b) => (b.criadoEm || '').localeCompare(a.criadoEm || '')); },
     pedido(id) { return this.pedidos().find(p => p.id === id); },
     clientes() { return read(K.clientes, []); },
+    /* ---------- financeiro ---------- */
+    financeiro() { return read(K.fin, []); },
+    saveLancamento(l) {
+      const list = read(K.fin, []); l.id = l.id || uid('f'); l.atualizadoEm = new Date().toISOString(); l.criadoEm = l.criadoEm || l.atualizadoEm;
+      const i = list.findIndex(x => x.id === l.id); if (i >= 0) list[i] = Object.assign({}, list[i], l); else list.push(l);
+      write(K.fin, list); this._push('saveLancamento', i >= 0 ? list[i] : l); this._emit(); return l;
+    },
+    removeLancamento(id) { write(K.fin, read(K.fin, []).filter(x => x.id !== id)); this._push('removeLancamento', { id }); this._emit(); },
+    // lançamentos de um mês (AAAA-MM), já com as ocorrências das contas recorrentes
+    lancamentosDoMes(m) {
+      const out = [];
+      read(K.fin, []).forEach(l => {
+        if (l.recorrente) {
+          const ini = (l.data || '').slice(0, 7);
+          if (ini && ini <= m && (!l.ate || l.ate >= m)) {
+            const dia = (l.data || '').slice(8, 10) || '05';
+            const ult = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate();
+            out.push(Object.assign({}, l, { data: m + '-' + String(Math.min(+dia, ult)).padStart(2, '0'), pago: (l.pagos || []).indexOf(m) >= 0, _mes: m }));
+          }
+        } else if ((l.data || '').slice(0, 7) === m) out.push(l);
+      });
+      return out.sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+    },
+    marcarPagoLancamento(l, m, pago) {
+      const orig = read(K.fin, []).find(x => x.id === l.id); if (!orig) return;
+      if (orig.recorrente) { const s = new Set(orig.pagos || []); pago ? s.add(m) : s.delete(m); this.saveLancamento({ id: orig.id, pagos: [...s] }); }
+      else this.saveLancamento({ id: orig.id, pago });
+    },
     espera() { return read(K.espera, []).sort((a, b) => (b.criadoEm || '').localeCompare(a.criadoEm || '')); },
 
     /* ---------- frete ---------- */
@@ -213,6 +242,7 @@
       if (r.pedidos) write(K.pedidos, this._merge(read(K.pedidos, []), r.pedidos));
       if (r.clientes) write(K.clientes, this._merge(read(K.clientes, []), r.clientes));
       if (r.espera) write(K.espera, this._merge(read(K.espera, []), r.espera));
+      if (r.financeiro) write(K.fin, this._merge(read(K.fin, []), r.financeiro));
       if (r.produtos && r.produtos.length) write(K.produtos, r.produtos);
       if (r.zonas && r.zonas.length) write(K.zonas, r.zonas);
       if (r.config) { const keep = { apiUrl: c.apiUrl }; write(K.config, Object.assign({}, read(K.config, {}), r.config, keep)); }
